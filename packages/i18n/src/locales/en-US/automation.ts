@@ -3,7 +3,10 @@ import type { NamespaceResource } from '../keys.ts';
 /** Automation slice (spec §21–25, §33, §47–48, §80). */
 export const automation = {
   loading: 'Loading…',
+  search: 'Search automation rules',
+  statusFilter: 'Rule status',
   noRules: 'No automation rules yet. The five default rules are seeded by the app on first run.',
+  noMatches: 'No rules match the current filters.',
   footer:
     'Automations run after market close (16:30 local, weekdays) and on earnings events. Only material changes trigger deep research.',
   type: {

@@ -78,8 +78,8 @@ export const AutomationRulesView: React.FC = () => {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('automation.type.watchlistDailyReview')}
-              aria-label={t('automation.type.watchlistDailyReview')}
+              placeholder={t('automation.search')}
+              aria-label={t('automation.search')}
               className="h-8 w-full rounded-[7px] border border-input bg-surface pl-8 pr-2.5 text-[12px] text-foreground placeholder:text-foreground/35 focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </label>
@@ -88,10 +88,10 @@ export const AutomationRulesView: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as 'all' | 'active' | 'paused')}
-              aria-label={t('automation.status.active')}
+              aria-label={t('automation.statusFilter')}
               className="h-8 appearance-none rounded-[7px] border border-input bg-surface py-1 pl-8 pr-7 text-[12px] text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="all">All</option>
+              <option value="all">{t('common.all')}</option>
               <option value="active">{t('automation.status.active')}</option>
               <option value="paused">{t('automation.status.paused')}</option>
             </select>
@@ -101,7 +101,7 @@ export const AutomationRulesView: React.FC = () => {
 
       {filteredRules.length === 0 && (
         <div className="rounded-[10px] border border-dashed border-border bg-surface-raised px-4 py-8 text-center text-[12px] text-foreground/45">
-          {t('automation.noRules')}
+          {t('automation.noMatches')}
         </div>
       )}
 

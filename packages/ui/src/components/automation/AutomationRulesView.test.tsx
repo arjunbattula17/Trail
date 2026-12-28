@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { Simulate } from 'react-dom/test-utils'
 import { Provider } from 'jotai'
 import type { AutomationRule, AutomationRun } from '@finagent/core'
 import { fallbackClient, FinagentClientProvider, type FinagentClient } from '../../client'
@@ -507,5 +508,59 @@ it('keeps the enable switches usable while a rule is running', async () => {
     expect(view.runRuleCalls).toEqual(['rule-1'])
   } finally {
     view.cleanup()
+  }
+})
+
+it.each([
+  { locale: 'zh-CN', names: ['搜索自动化规则', '规则状态'], options: ['全部', '生效中', '已暂停'], types: ['每日自选回顾', '每周逻辑复核', '财报前研究'], query: '逻辑', none: ['没有符合当前条件的规则', '尚无自动化规则'] },
+  { locale: 'en-US', names: ['Search automation rules', 'Rule status'], options: ['All', 'Active', 'Paused'], types: ['Watchlist daily review', 'Weekly thesis review', 'Pre-earnings research'], query: 'THESIS', none: ['No rules match the current filters', 'No automation rules yet'] },
+] as const)('names the search and status filter and filters rules in $locale', async ({ locale, names, options, types, query, none }) => {
+  const { client } = clientWithRules({
+    rules: [
+      RULE,
+      { ...RULE, id: 'rule-2', type: 'weekly-thesis-review', enabled: false },
+      { ...RULE, id: 'rule-3', type: 'pre-earnings-research' },
+    ],
+  })
+  const { container, root } = render(client)
+  try {
+    await act(async () => root.render(withI18n(
+      <Provider><FinagentClientProvider client={client}><AutomationRulesView /></FinagentClientProvider></Provider>,
+      locale
+    )))
+    await flushAsync()
+
+    const visible = () => types.filter((type) => container.textContent?.includes(type))
+    const select = container.querySelector('select')!
+    const input = container.querySelector('input')!
+    const choose = (value: string) => act(async () => {
+      select.value = value
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    const search = (value: string) => act(async () => {
+      input.value = value
+      Simulate.change(input)
+    })
+    expect([input.getAttribute('aria-label'), select.getAttribute('aria-label')]).toEqual([...names])
+    expect(input.placeholder).toBe(names[0])
+    expect(Array.from(select.options, (option) => option.textContent)).toEqual([...options])
+    expect(visible()).toEqual([...types])
+    await choose('active')
+    expect(visible()).toEqual([types[0], types[2]])
+    await choose('paused')
+    expect(visible()).toEqual([types[1]])
+    await choose('all')
+    expect(visible()).toEqual([...types])
+    await search(query)
+    expect(visible()).toEqual([types[1]])
+    await choose('active')
+    expect(visible()).toEqual([])
+    expect(container.textContent).toContain(none[0])
+    expect(container.textContent).not.toContain(none[1])
+    await search('')
+    expect(visible()).toEqual([types[0], types[2]])
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
   }
 })
