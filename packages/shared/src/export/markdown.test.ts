@@ -231,11 +231,33 @@ describe('reportToMarkdown', () => {
       expect(header).not.toContain('Data not retrieved')
     })
 
+    it('opens a failed report with its status and the missing data for every option', () => {
+      const failed: ResearchReport = {
+        ...partial,
+        runStatus: 'failed',
+        capabilityRuns: [
+          ...partial.capabilityRuns,
+          { runId: 'run_q1', capabilityId: 'market.quote', status: 'failed', error },
+        ],
+      }
+      for (const options of variants) {
+        const header = opening(failed, options)
+        expect(header).toStartWith([
+          '# 600519.SH — Research Report',
+          '',
+          '**FAILED REPORT** · Data not retrieved: company.financials (unavailable), market.quote (failed)',
+          '',
+          '**BULLISH** · ',
+        ].join('\n'))
+        expect(header).not.toContain('ENOENT')
+      }
+    })
+
     it('adds no status line to a completed report', () => {
       for (const options of variants) {
         const header = opening(reportFixture(), options)
         expect(header).toStartWith('# AAPL.US — Research Report\n\n**BULLISH** · ')
-        expect(header).not.toMatch(/partial|not retrieved/i)
+        expect(header).not.toMatch(/partial|failed|not retrieved/i)
       }
     })
   })

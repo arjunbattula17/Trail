@@ -59,11 +59,11 @@ export function reportToMarkdown(report: ResearchReport, options: MarkdownOption
   lines.push(`# ${report.symbol} — Research Report`)
   lines.push('')
 
-  if (report.runStatus === 'partial') {
+  if (report.runStatus === 'partial' || report.runStatus === 'failed') {
     const missing = report.capabilityRuns
       .filter((run) => run.status !== 'success')
       .map((run) => `${run.capabilityId} (${run.status})`)
-    lines.push(`**PARTIAL REPORT**${missing.length > 0 ? ` · Data not retrieved: ${missing.join(', ')}` : ''}`)
+    lines.push(`**${report.runStatus.toUpperCase()} REPORT**${missing.length > 0 ? ` · Data not retrieved: ${missing.join(', ')}` : ''}`)
     lines.push('')
   }
 
